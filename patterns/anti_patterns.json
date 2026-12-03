@@ -1,0 +1,32 @@
+[
+  {
+    "name": "command-from-string",
+    "regex": "shell=True",
+    "why": "a command built from a string goes through a shell"
+  },
+  {
+    "name": "clock-as-an-id",
+    "regex": "int\\(time\\.time\\(\\)\\)",
+    "why": "the clock is not a unique id"
+  },
+  {
+    "name": "unbounded-retry",
+    "regex": "while True:",
+    "why": "a retry loop needs a bound and an exit"
+  },
+  {
+    "name": "swallowed-error",
+    "regex": "except Exception:\\s+(pass|continue)",
+    "why": "a swallowed error is a lost error"
+  },
+  {
+    "name": "secret-in-source",
+    "regex": "(api_key|token|secret)\\s*=\\s*\"[A-Za-z0-9_\\-]{16,}\"",
+    "why": "a secret belongs in config, not in a file"
+  },
+  {
+    "name": "sleep-in-a-test",
+    "regex": "time\\.sleep\\(",
+    "why": "a test that sleeps is a test that is flaky"
+  }
+]

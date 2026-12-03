@@ -1,0 +1,33 @@
+[
+  {
+    "name": "lint",
+    "command": ["ruff", "check", "--output-format=json", "{files}"],
+    "parse": "json",
+    "timeout": 60
+  },
+  {
+    "name": "type",
+    "command": ["mypy", "{files}"],
+    "parse": "colons",
+    "timeout": 120
+  },
+  {
+    "name": "sast",
+    "command": ["bandit", "-f", "json", "{files}"],
+    "parse": "json",
+    "timeout": 120
+  },
+  {
+    "name": "secrets",
+    "command": ["gitleaks", "detect", "--no-git", "--format", "json", "{files}"],
+    "parse": "gitleaks",
+    "timeout": 60
+  },
+  {
+    "name": "test run",
+    "command": ["{interpreter}", "-m", "pytest", "-q", "{files}"],
+    "parse": "json",
+    "needs_diff": false,
+    "timeout": 180
+  }
+]

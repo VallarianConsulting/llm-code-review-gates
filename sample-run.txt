@@ -1,0 +1,58 @@
+The literal output of: .venv/bin/python scripts/demo.py
+
+The literal output of `python scripts/demo.py`. Five labelled runs, no tools installed,
+no network, no key.
+
+Run 1 — a change that is fine. Every check ran, nothing blocked, the claim matches what was earned.
+
+battery report — . (mode=in_repo)
+changed: src/retry.py
+  lint: ok
+  sast: ok
+  test run: ran exit=0 passed=3 failed=0 skipped=0
+  scope: ok
+pattern scan: ran over added lines
+verdict earned: APPROVED
+
+battery: 3 tools, 0 findings, 3 tests passed, scope=ok, verdict=APPROVED
+claim APPROVED: accepted
+exit=0
+
+Run 2 — the same checks over a change that is not fine. The pattern scan is the real one; the test-run numbers are what the runner reported.
+
+battery report — . (mode=in_repo)
+changed: src/config.py, src/retry.py
+  lint: ok
+  test run: ran exit=1 passed=2 failed=1 skipped=0
+  anti-pattern src/config.py:2 secret-in-source secret-in-source: token = "not-a-real-token-1234567890" (a secret belongs in config, not in a file)
+  anti-pattern src/retry.py:7 unbounded-retry unbounded-retry: while True: (a retry loop needs a bound and an exit)
+  scope: ok
+pattern scan: ran over added lines
+verdict earned: REQUEST_CHANGES
+
+battery: 2 tools, 2 findings, 2 tests passed, scope=ok, verdict=REQUEST_CHANGES
+claim APPROVED: REJECTED — the claim says APPROVED, the run earned REQUEST_CHANGES
+exit=1
+
+Run 3 — a claim with nothing run at all: no check configured, no scan. This is the original bug.
+
+battery report — . (mode=in_repo)
+changed: src/retry.py
+  scope: ok
+pattern scan: not run
+verdict earned: APPROVED
+
+battery: 0 tools, 0 findings, 0 tests passed, scope=ok, verdict=APPROVED
+claim APPROVED: REJECTED — no check ran, so no verdict is accepted
+exit=2
+
+Run 4 — an answer that cannot be read is never an approval.
+
+answer: '```json\n{"verdict": "APPROVE"}\n```'
+read as: ESCALATE — the answer is not valid JSON, so nothing can be read from it
+applied: {'success': True, 'action': 'escalated', 'error': None}
+
+Run 5 — a write that failed is not reported as done.
+
+applied: {'success': False, 'action': 'transition', 'error': 'transition failed for T-1'}
+written to the issue: [] (attempted: [('transition', 'T-1', 'DONE')])
